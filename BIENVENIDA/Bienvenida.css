@@ -1,0 +1,248 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", sans-serif;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 12% 15%, rgba(190, 219, 250, 0.55), transparent 38%),
+        radial-gradient(ellipse at 88% 85%, rgba(190, 222, 245, 0.50), transparent 40%),
+        radial-gradient(ellipse at 78% 10%, rgba(255, 226, 180, 0.28), transparent 32%),
+        linear-gradient(135deg, #f5f8fc, #ffffff 50%, #edf3fa);
+    color: #26364a;
+    overflow: hidden;
+    position: relative;
+}
+
+/* DETALLES DECORATIVOS */
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: 50%;
+}
+
+body::before {
+    width: 650px;
+    height: 650px;
+    top: -390px;
+    left: -200px;
+    border: 1px solid rgba(74, 139, 224, 0.18);
+    box-shadow:
+        0 0 0 45px rgba(255, 255, 255, 0.20),
+        0 0 0 90px rgba(74, 139, 224, 0.05);
+}
+
+body::after {
+    width: 700px;
+    height: 700px;
+    right: -420px;
+    bottom: -450px;
+    border: 1px solid rgba(218, 170, 91, 0.25);
+    box-shadow:
+        0 0 0 45px rgba(255, 255, 255, 0.25),
+        0 0 0 90px rgba(74, 139, 224, 0.05);
+}
+
+/* CONTENIDO PRINCIPAL */
+
+.bienvenida-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    position: relative;
+    z-index: 1;
+}
+
+.bienvenida-card {
+    width: 100%;
+    max-width: 540px;
+    text-align: center;
+    padding: 25px 20px;
+    animation: aparecer 0.9s ease;
+}
+
+/* LOGOTIPO */
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.logo-ycl {
+    width: 100%;
+    max-width: 390px;
+    height: 210px;
+    object-fit: contain;
+}
+
+/* SEPARADOR */
+
+.separador {
+    width: 65px;
+    height: 3px;
+    margin: 5px auto 25px;
+    background: linear-gradient(90deg, #4a8be0, #d8ae69);
+    border-radius: 10px;
+}
+
+/* TEXTOS */
+
+.etiqueta {
+    color: #718096;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 18px;
+}
+
+.bienvenida-card h1 {
+    color: #263b58;
+    font-size: 38px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.bienvenida-card h2 {
+    color: #2878bd;
+    font-size: 23px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.mensaje {
+    color: #64748b;
+    font-size: 15px;
+    margin-bottom: 38px;
+}
+
+/* ESTADO DE CARGA */
+
+.estado-carga {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 17px;
+}
+
+.indicador {
+    width: 9px;
+    height: 9px;
+    background: #4a8be0;
+    border-radius: 50%;
+    animation: pulsar 1.2s infinite;
+}
+
+/* BARRA DE PROGRESO */
+
+.barra-progreso {
+    width: 100%;
+    height: 5px;
+    background: #dce5ef;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progreso {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #2878bd, #62c5ed, #d8ae69);
+    border-radius: 10px;
+    animation: cargar 7s linear forwards;
+}
+
+/* PIE */
+
+.pie {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 35px;
+}
+
+/* ANIMACIONES */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulsar {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.35;
+        transform: scale(0.75);
+    }
+}
+
+@keyframes cargar {
+    from {
+        width: 0;
+    }
+
+    to {
+        width: 100%;
+    }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+
+    .bienvenida-card {
+        padding: 20px 15px;
+    }
+
+    .logo-ycl {
+        max-width: 300px;
+        height: 170px;
+    }
+
+    .bienvenida-card h1 {
+        font-size: 31px;
+    }
+
+    .bienvenida-card h2 {
+        font-size: 20px;
+    }
+
+    .etiqueta {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+}
+
+/* ACCESIBILIDAD */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .bienvenida-card,
+    .indicador,
+    .progreso {
+        animation-duration: 0.01ms;
+        animation-iteration-count: 1;
+    }
+}

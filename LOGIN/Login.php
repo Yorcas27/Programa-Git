@@ -126,7 +126,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         $_SESSION["nombre"] = $usuarioDB["nombre"];
                         $_SESSION["ultima_actividad"] = time();
 
-                        header("Location: /YCL_Solutions/DASHBOARD/Dashboard.php");
+                        header("Location: /YCL_Solutions/BIENVENIDA/Bienvenida.php");
                         exit;
 
                     } else {
