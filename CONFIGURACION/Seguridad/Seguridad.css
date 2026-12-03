@@ -781,3 +781,229 @@ body{
     }
 
 }
+
+
+
+/* CONTENEDOR DE CONTRASEÑA */
+
+.campo-contrasena{
+
+    position:relative;
+
+    display:flex;
+    align-items:center;
+
+    width:100%;
+
+}
+
+
+.campo-contrasena input{
+
+    padding-right:85px;
+
+}
+
+
+/* BOTON MOSTRAR / OCULTAR */
+
+.btn-mostrar{
+
+    position:absolute;
+
+    right:10px;
+
+    padding:5px 8px;
+
+    border:none;
+
+    background:transparent;
+
+    color:var(--secundario);
+
+    font-size:12px;
+    font-weight:600;
+
+    cursor:pointer;
+
+}
+
+
+.btn-mostrar:hover{
+
+    color:var(--principal);
+
+}
+
+
+/* REQUISITOS DE CONTRASEÑA */
+
+.requisitos-contrasena{
+
+    margin-top:12px;
+
+    padding:15px;
+
+    background:#f8fafc;
+
+    border:1px solid #e5eaf0;
+
+    border-radius:8px;
+
+}
+
+
+.requisitos-contrasena p{
+
+    margin-bottom:10px;
+
+    color:var(--principal);
+
+    font-size:13px;
+
+    font-weight:600;
+
+}
+
+
+.requisitos-contrasena ul{
+
+    list-style:none;
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:8px;
+
+}
+
+
+.requisitos-contrasena li{
+
+    position:relative;
+
+    padding-left:20px;
+
+    color:#777;
+
+    font-size:12px;
+
+}
+
+
+.requisitos-contrasena li::before{
+
+    content:"○";
+
+    position:absolute;
+
+    left:0;
+
+    font-weight:bold;
+
+}
+
+
+/* REQUISITOS CUMPLIDOS */
+
+.requisitos-contrasena li.cumple{
+
+    color:#27ae60;
+
+}
+
+
+.requisitos-contrasena li.cumple::before{
+
+    content:"✓";
+
+}
+
+
+/* REQUISITOS PENDIENTES */
+
+.requisitos-contrasena li.no-cumple{
+
+    color:#888;
+
+}
+
+
+/* MENSAJE DE COINCIDENCIA */
+
+#mensajeCoincidencia{
+
+    margin-top:8px;
+
+    font-size:13px;
+
+    font-weight:600;
+
+}
+
+
+#mensajeCoincidencia.coincide{
+
+    color:#27ae60;
+
+}
+
+
+#mensajeCoincidencia.no-coincide{
+
+    color:#e74c3c;
+
+}
+
+
+/* MENSAJES DEL FORMULARIO */
+
+.mensaje-formulario{
+
+    margin-bottom:20px;
+
+    padding:13px 16px;
+
+    border-radius:8px;
+
+    font-size:14px;
+
+    font-weight:600;
+
+}
+
+
+.mensaje-formulario.exito{
+
+    color:#218c4a;
+
+    background:#eaf8ef;
+
+    border:1px solid #ccebd7;
+
+}
+
+
+.mensaje-formulario.error{
+
+    color:#c0392b;
+
+    background:#fdecea;
+
+    border:1px solid #f5c6cb;
+
+}
+
+
+/* RESPONSIVE CONTRASEÑA */
+
+@media(max-width:700px){
+
+    .requisitos-contrasena ul{
+
+        grid-template-columns:1fr;
+
+    }
+
+}

@@ -1,326 +1,300 @@
-:root{
 
-    --principal:#1E3A5F;
-    --secundario:#4A90E2;
-    --fondo:#F4F6F9;
-    --texto:#2C3E50;
-    --blanco:#FFFFFF;
-
+:root {
+    --principal: #1E3A5F;
+    --secundario: #4A90E2;
+    --fondo: #F4F6F9;
+    --texto: #2C3E50;
+    --blanco: #FFFFFF;
 }
 
 /* RESET */
 
-*{
-
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 /* BODY */
 
-body{
-
-    font-family:'Segoe UI',sans-serif;
-
+body {
+    font-family: 'Segoe UI', sans-serif;
     background:
-
-    linear-gradient(
-        rgba(126,142,175,.70),
-        rgba(158,204,221,.70)
-    ),
-
-    url("../IMG/utencilios3.jpg");
-
-    background-size:cover;
-
-    background-position:center;
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    min-height:100vh;
-
-    animation:fondoMovimiento 25s infinite alternate;
-
+        linear-gradient(
+            rgba(126,142,175,.70),
+            rgba(158,204,221,.70)
+        ),
+        url("../IMG/utencilios3.jpg");
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    animation: fondoMovimiento 25s infinite alternate;
 }
 
 /* CONTENEDOR */
 
-.recuperacion-container{
-
-    width:100%;
-
-    max-width:420px;
-
-    padding:15px;
-
+.recuperacion-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 15px;
 }
 
 /* TARJETA */
 
-.recuperacion-card{
-
-    background-color:rgba(234,242,251,.92);
-
-    padding:30px;
-
-    border-radius:15px;
-
-    box-shadow:0 8px 25px rgba(0,0,0,.20);
-
-    text-align:center;
-
-    backdrop-filter:blur(5px);
-
-    animation:aparecer .6s ease;
-
+.recuperacion-card {
+    background-color: rgba(234,242,251,.92);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.20);
+    text-align: center;
+    backdrop-filter: blur(5px);
+    animation: aparecer .6s ease;
 }
 
 /* LOGO */
 
-.logo-placeholder{
-
-    margin-bottom:10px;
-
+.logo-placeholder {
+    margin-bottom: 10px;
 }
 
-.logo-placeholder img{
-
-    width:90px;
-
-    height:auto;
-
-    border-radius:10px;
-
+.logo-placeholder img {
+    width: 90px;
+    height: auto;
+    border-radius: 10px;
 }
 
 /* TITULO */
 
-.recuperacion-card h2{
-
-    color:var(--principal);
-
-    margin-bottom:10px;
-
-    font-size:24px;
-
+.recuperacion-card h2 {
+    color: var(--principal);
+    margin-bottom: 10px;
+    font-size: 24px;
 }
 
-.subtitulo{
-
-    color:#666;
-
-    margin-bottom:20px;
-
-    font-size:14px;
-
+.subtitulo {
+    color: #666;
+    margin-bottom: 20px;
+    font-size: 14px;
 }
 
-.bienvenida{
-
-    color:#555;
-
-    font-size:14px;
-
-    line-height:1.5;
-
-    margin-bottom:20px;
-
+.bienvenida {
+    color: #555;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 20px;
 }
 
 /* FORMULARIO */
 
-form{
-
-    display:flex;
-
-    flex-direction:column;
-
-    text-align:left;
-
+form {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
 }
 
-label{
-
-    margin-top:12px;
-
-    margin-bottom:5px;
-
-    font-weight:600;
-
-    color:var(--texto);
-
-    font-size:14px;
-
+label {
+    margin-top: 12px;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: var(--texto);
+    font-size: 14px;
 }
 
 /* CAMPOS */
 
 input,
-select{
-
-    width:100%;
-
-    padding:12px;
-
-    border:1px solid #ccc;
-
-    border-radius:8px;
-
-    background:var(--blanco);
-
-    color:#333;
-
-    font-size:14px;
-
-    font-family:'Segoe UI',sans-serif;
-
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: var(--blanco);
+    color: #333;
+    font-size: 14px;
+    font-family: 'Segoe UI', sans-serif;
 }
 
 input:focus,
-select:focus{
+select:focus {
+    outline: none;
+    border-color: var(--secundario);
+}
 
-    outline:none;
+/* CONTENEDOR DE CONTRASEÑA */
 
-    border-color:var(--secundario);
+.campo-contrasena {
+    position: relative;
+    width: 100%;
+}
 
+.campo-contrasena input {
+    padding-right: 75px;
+}
+
+/* BOTÓN MOSTRAR / OCULTAR */
+
+.btn-mostrar {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--principal);
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 5px;
+}
+
+.btn-mostrar:hover {
+    color: var(--secundario);
+}
+
+/* REQUISITOS DE CONTRASEÑA */
+
+.requisitos-contrasena {
+    margin-top: 12px;
+    padding: 12px;
+    background: rgba(255,255,255,.65);
+    border: 1px solid #dce4ed;
+    border-radius: 8px;
+}
+
+.requisitos-contrasena p {
+    color: var(--texto);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.requisitos-contrasena ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.requisitos-contrasena li {
+    font-size: 12px;
+    margin: 6px 0;
+    transition: color .2s ease;
+}
+
+/* ESTADOS DE LOS REQUISITOS */
+
+.no-cumple {
+    color: #c0392b;
+}
+
+.cumple {
+    color: #218838;
+}
+
+/* MENSAJE DE COINCIDENCIA */
+
+.mensaje-coincidencia {
+    display: block;
+    min-height: 18px;
+    margin-top: 7px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#mensajeCoincidencia.coincide {
+    color: #218838;
+}
+
+#mensajeCoincidencia.no-coincide {
+    color: #c0392b;
 }
 
 /* BOTÓN */
 
-.btn-recuperar{
-
-    margin-top:22px;
-
-    width:100%;
-
-    padding:12px;
-
-    border:none;
-
-    border-radius:8px;
-
-    background-color:var(--principal);
-
-    color:var(--blanco);
-
-    font-family:'Segoe UI',sans-serif;
-
-    font-size:14px;
-
-    font-weight:bold;
-
-    cursor:pointer;
-
-    transition:.3s;
-
+.btn-recuperar {
+    margin-top: 22px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--principal);
+    color: var(--blanco);
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
 }
 
-.btn-recuperar:hover{
-
-    background-color:var(--secundario);
-
-    transform:translateY(-2px);
-
+.btn-recuperar:hover {
+    background-color: var(--secundario);
+    transform: translateY(-2px);
 }
 
 /* VOLVER AL LOGIN */
 
-.enlace-login{
-
-    display:block;
-
-    margin-top:17px;
-
-    color:var(--principal);
-
-    font-size:13px;
-
-    text-align:center;
-
-    text-decoration:none;
-
-    transition:.3s;
-
+.enlace-login {
+    display: block;
+    margin-top: 17px;
+    color: var(--principal);
+    font-size: 13px;
+    text-align: center;
+    text-decoration: none;
+    transition: .3s;
 }
 
-.enlace-login:hover{
-
-    color:var(--secundario);
-
-    text-decoration:underline;
-
+.enlace-login:hover {
+    color: var(--secundario);
+    text-decoration: underline;
 }
 
 /* NOTA */
 
-.nota{
-
-    margin-top:20px;
-
-    font-size:13px;
-
-    color:#888;
-
+.nota {
+    margin-top: 20px;
+    font-size: 13px;
+    color: #888;
 }
 
 /* ANIMACIÓN */
 
-@keyframes aparecer{
-
-    from{
-
-        opacity:0;
-
-        transform:translateY(20px);
-
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
     }
 
-    to{
-
-        opacity:1;
-
-        transform:translateY(0);
-
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
-
 }
 
-@keyframes fondoMovimiento{
-
-    from{
-
-        background-size:100%;
-
+@keyframes fondoMovimiento {
+    from {
+        background-size: 100%;
     }
 
-    to{
-
-        background-size:108%;
-
+    to {
+        background-size: 108%;
     }
-
 }
 
 /* RESPONSIVE */
 
-@media(max-width:500px){
-
-    .recuperacion-container{
-
-        padding:12px;
-
+@media(max-width: 500px) {
+    .recuperacion-container {
+        padding: 12px;
     }
 
-    .recuperacion-card{
-
-        padding:25px 20px;
-
+    .recuperacion-card {
+        padding: 25px 20px;
     }
 
+    .requisitos-contrasena {
+        padding: 10px;
+    }
 }

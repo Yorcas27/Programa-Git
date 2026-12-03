@@ -29,6 +29,7 @@ $tipoRecuperacion = $_SESSION["recuperacion_tipo"] ?? "contrasena";
 $error = "";
 $exito = "";
 $usuarioRecuperado = "";
+$usuarioFinal = "";
 
 /* OBTENER USUARIO */
 
@@ -69,13 +70,36 @@ if (
 
     /* VALIDAR CONTRASEÑA */
 
-    if ($nuevaContrasena === "" || $confirmarContrasena === "") {
+    $longitudContrasena = function_exists("mb_strlen")
+        ? mb_strlen($nuevaContrasena, "UTF-8")
+        : strlen($nuevaContrasena);
+
+    if (
+        $nuevaContrasena === "" ||
+        $confirmarContrasena === ""
+    ) {
 
         $error = "Complete todos los campos.";
 
-    } elseif (strlen($nuevaContrasena) < 8) {
+    } elseif ($longitudContrasena < 8) {
 
         $error = "La contraseña debe tener mínimo 8 caracteres.";
+
+    } elseif (!preg_match("/[A-Z]/", $nuevaContrasena)) {
+
+        $error = "La contraseña debe contener al menos una letra mayúscula.";
+
+    } elseif (!preg_match("/[a-z]/", $nuevaContrasena)) {
+
+        $error = "La contraseña debe contener al menos una letra minúscula.";
+
+    } elseif (!preg_match("/[0-9]/", $nuevaContrasena)) {
+
+        $error = "La contraseña debe contener al menos un número.";
+
+    } elseif (!preg_match("/[^A-Za-z0-9]/", $nuevaContrasena)) {
+
+        $error = "La contraseña debe contener al menos un carácter especial.";
 
     } elseif ($nuevaContrasena !== $confirmarContrasena) {
 
@@ -265,46 +289,154 @@ include("../includes/header.php");
         <!-- RECUPERACIÓN DE CONTRASEÑA -->
 
         <?php elseif (
-            $tipoRecuperacion === "contrasena"
+            $tipoRecuperacion === "contrasena" ||
+            $tipoRecuperacion === "ambos"
         ): ?>
 
             <?php if ($exito === ""): ?>
 
-                <p class="bienvenida">
-                    Ingrese una nueva contraseña para recuperar
-                    el acceso a su cuenta.
-                </p>
+                <?php if ($tipoRecuperacion === "contrasena"): ?>
+
+                    <p class="bienvenida">
+                        Ingrese una nueva contraseña para recuperar
+                        el acceso a su cuenta.
+                    </p>
+
+                <?php else: ?>
+
+                    <p class="bienvenida">
+                        Su usuario de acceso es:
+                    </p>
+
+                    <div
+                        style="
+                            margin-bottom:20px;
+                            padding:14px;
+                            background:#eaf7ee;
+                            border:1px solid #b7dfc2;
+                            border-radius:8px;
+                            color:#1e7e34;
+                            font-size:16px;
+                            font-weight:600;
+                            text-align:center;
+                        "
+                    >
+                        <?= htmlspecialchars($usuarioRecuperado) ?>
+                    </div>
+
+                    <p class="bienvenida">
+                        Ahora establezca una nueva contraseña para
+                        completar la recuperación de acceso.
+                    </p>
+
+                <?php endif; ?>
+
+                <!-- FORMULARIO DE NUEVA CONTRASEÑA -->
 
                 <form
                     method="POST"
                     action="NuevaContrasena.php"
+                    id="formNuevaContrasena"
                 >
+
+                    <!-- NUEVA CONTRASEÑA -->
 
                     <label for="nueva_contrasena">
                         Nueva contraseña
                     </label>
 
-                    <input
-                        type="password"
-                        id="nueva_contrasena"
-                        name="nueva_contrasena"
-                        minlength="8"
-                        autocomplete="new-password"
-                        required
-                    >
+                    <div class="campo-contrasena">
+
+                        <input
+                            type="password"
+                            id="nueva_contrasena"
+                            name="nueva_contrasena"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="btn-mostrar"
+                            data-target="nueva_contrasena"
+                            aria-label="Mostrar contraseña"
+                        >
+                            Mostrar
+                        </button>
+
+                    </div>
+
+                    <!-- REQUISITOS -->
+
+                    <div class="requisitos-contrasena">
+
+                        <p>
+                            La contraseña debe contener:
+                        </p>
+
+                        <ul>
+
+                            <li id="reqLongitud" class="no-cumple">
+                                Al menos 8 caracteres
+                            </li>
+
+                            <li id="reqMayuscula" class="no-cumple">
+                                Una letra mayúscula
+                            </li>
+
+                            <li id="reqMinuscula" class="no-cumple">
+                                Una letra minúscula
+                            </li>
+
+                            <li id="reqNumero" class="no-cumple">
+                                Un número
+                            </li>
+
+                            <li id="reqEspecial" class="no-cumple">
+                                Un carácter especial
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                    <!-- CONFIRMAR CONTRASEÑA -->
 
                     <label for="confirmar_contrasena">
                         Confirmar contraseña
                     </label>
 
-                    <input
-                        type="password"
-                        id="confirmar_contrasena"
-                        name="confirmar_contrasena"
-                        minlength="8"
-                        autocomplete="new-password"
-                        required
-                    >
+                    <div class="campo-contrasena">
+
+                        <input
+                            type="password"
+                            id="confirmar_contrasena"
+                            name="confirmar_contrasena"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="btn-mostrar"
+                            data-target="confirmar_contrasena"
+                            aria-label="Mostrar contraseña"
+                        >
+                            Mostrar
+                        </button>
+
+                    </div>
+
+                    <!-- COINCIDENCIA -->
+
+                    <p
+                        id="mensajeCoincidencia"
+                        class="mensaje-coincidencia"
+                    ></p>
+
+                    <!-- ACTUALIZAR -->
 
                     <button
                         type="submit"
@@ -321,6 +453,28 @@ include("../includes/header.php");
                     <?= htmlspecialchars($exito) ?>
                 </p>
 
+                <?php if ($tipoRecuperacion === "ambos"): ?>
+
+                    <div
+                        style="
+                            margin-bottom:12px;
+                            padding:14px;
+                            background:#eaf7ee;
+                            border:1px solid #b7dfc2;
+                            border-radius:8px;
+                            color:#1e7e34;
+                            font-size:14px;
+                            text-align:center;
+                        "
+                    >
+                        Usuario recuperado:
+                        <strong>
+                            <?= htmlspecialchars($usuarioFinal) ?>
+                        </strong>
+                    </div>
+
+                <?php endif; ?>
+
                 <div
                     style="
                         margin-bottom:20px;
@@ -334,132 +488,6 @@ include("../includes/header.php");
                     "
                 >
                     Ya puede iniciar sesión con su nueva contraseña.
-                </div>
-
-                <a
-                    href="Login.php"
-                    class="btn-recuperar"
-                    style="
-                        display:block;
-                        text-decoration:none;
-                        text-align:center;
-                    "
-                >
-                    Ir al inicio de sesión
-                </a>
-
-            <?php endif; ?>
-
-        <!-- RECUPERACIÓN DE USUARIO Y CONTRASEÑA -->
-
-        <?php elseif (
-            $tipoRecuperacion === "ambos"
-        ): ?>
-
-            <?php if ($exito === ""): ?>
-
-                <p class="bienvenida">
-                    Su usuario de acceso es:
-                </p>
-
-                <div
-                    style="
-                        margin-bottom:20px;
-                        padding:14px;
-                        background:#eaf7ee;
-                        border:1px solid #b7dfc2;
-                        border-radius:8px;
-                        color:#1e7e34;
-                        font-size:16px;
-                        font-weight:600;
-                        text-align:center;
-                    "
-                >
-                    <?= htmlspecialchars($usuarioRecuperado) ?>
-                </div>
-
-                <p class="bienvenida">
-                    Ahora establezca una nueva contraseña para
-                    completar la recuperación de acceso.
-                </p>
-
-                <form
-                    method="POST"
-                    action="NuevaContrasena.php"
-                >
-
-                    <label for="nueva_contrasena">
-                        Nueva contraseña
-                    </label>
-
-                    <input
-                        type="password"
-                        id="nueva_contrasena"
-                        name="nueva_contrasena"
-                        minlength="8"
-                        autocomplete="new-password"
-                        required
-                    >
-
-                    <label for="confirmar_contrasena">
-                        Confirmar contraseña
-                    </label>
-
-                    <input
-                        type="password"
-                        id="confirmar_contrasena"
-                        name="confirmar_contrasena"
-                        minlength="8"
-                        autocomplete="new-password"
-                        required
-                    >
-
-                    <button
-                        type="submit"
-                        class="btn-recuperar"
-                    >
-                        Actualizar contraseña
-                    </button>
-
-                </form>
-
-            <?php else: ?>
-
-                <p class="bienvenida">
-                    Recuperación de acceso completada correctamente.
-                </p>
-
-                <div
-                    style="
-                        margin-bottom:12px;
-                        padding:14px;
-                        background:#eaf7ee;
-                        border:1px solid #b7dfc2;
-                        border-radius:8px;
-                        color:#1e7e34;
-                        font-size:14px;
-                        text-align:center;
-                    "
-                >
-                    Usuario recuperado:
-                    <strong>
-                        <?= htmlspecialchars($usuarioFinal ?? $usuarioRecuperado) ?>
-                    </strong>
-                </div>
-
-                <div
-                    style="
-                        margin-bottom:20px;
-                        padding:14px;
-                        background:#eaf7ee;
-                        border:1px solid #b7dfc2;
-                        border-radius:8px;
-                        color:#1e7e34;
-                        font-size:14px;
-                        text-align:center;
-                    "
-                >
-                    Contraseña actualizada correctamente.
                 </div>
 
                 <a
@@ -500,6 +528,159 @@ include("../includes/header.php");
     </div>
 
 </div>
+
+<script>
+
+/* ELEMENTOS */
+
+const campoNueva = document.getElementById("nueva_contrasena");
+const campoConfirmar = document.getElementById("confirmar_contrasena");
+const formulario = document.getElementById("formNuevaContrasena");
+
+/* VALIDAR REQUISITOS */
+
+function validarRequisitos() {
+
+    if (!campoNueva) {
+        return false;
+    }
+
+    const contrasena = campoNueva.value;
+
+    const requisitos = {
+        reqLongitud: contrasena.length >= 8,
+        reqMayuscula: /[A-Z]/.test(contrasena),
+        reqMinuscula: /[a-z]/.test(contrasena),
+        reqNumero: /[0-9]/.test(contrasena),
+        reqEspecial: /[^A-Za-z0-9]/.test(contrasena)
+    };
+
+    let todosCumplidos = true;
+
+    Object.entries(requisitos).forEach(([id, cumple]) => {
+
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+
+            elemento.classList.toggle("cumple", cumple);
+            elemento.classList.toggle("no-cumple", !cumple);
+
+        }
+
+        if (!cumple) {
+            todosCumplidos = false;
+        }
+
+    });
+
+    return todosCumplidos;
+}
+
+/* VALIDAR COINCIDENCIA */
+
+function validarCoincidencia() {
+
+    if (!campoNueva || !campoConfirmar) {
+        return false;
+    }
+
+    const mensaje = document.getElementById("mensajeCoincidencia");
+
+    if (campoConfirmar.value === "") {
+
+        mensaje.textContent = "";
+        mensaje.classList.remove("coincide", "no-coincide");
+
+        return false;
+    }
+
+    if (campoNueva.value === campoConfirmar.value) {
+
+        mensaje.textContent = "Las contraseñas coinciden.";
+        mensaje.classList.add("coincide");
+        mensaje.classList.remove("no-coincide");
+
+        return true;
+
+    } else {
+
+        mensaje.textContent = "Las contraseñas no coinciden.";
+        mensaje.classList.add("no-coincide");
+        mensaje.classList.remove("coincide");
+
+        return false;
+    }
+}
+
+/* MOSTRAR U OCULTAR CONTRASEÑA */
+
+document.querySelectorAll(".btn-mostrar").forEach(boton => {
+
+    boton.addEventListener("click", function () {
+
+        const idCampo = this.dataset.target;
+        const campo = document.getElementById(idCampo);
+
+        if (campo.type === "password") {
+
+            campo.type = "text";
+            this.textContent = "Ocultar";
+            this.setAttribute("aria-label", "Ocultar contraseña");
+
+        } else {
+
+            campo.type = "password";
+            this.textContent = "Mostrar";
+            this.setAttribute("aria-label", "Mostrar contraseña");
+
+        }
+
+    });
+
+});
+
+/* EVENTOS DE VALIDACIÓN */
+
+if (campoNueva && campoConfirmar) {
+
+    campoNueva.addEventListener("input", function () {
+
+        validarRequisitos();
+        validarCoincidencia();
+
+    });
+
+    campoConfirmar.addEventListener("input", validarCoincidencia);
+
+}
+
+/* VALIDAR ANTES DE ENVIAR */
+
+if (formulario) {
+
+    formulario.addEventListener("submit", function (evento) {
+
+        const requisitosValidos = validarRequisitos();
+        const contrasenasCoinciden = validarCoincidencia();
+
+        if (!requisitosValidos || !contrasenasCoinciden) {
+
+            evento.preventDefault();
+
+            if (!requisitosValidos) {
+                alert("La contraseña todavía no cumple todos los requisitos.");
+            } else {
+                alert("Las contraseñas no coinciden.");
+            }
+
+        }
+
+    });
+
+}
+
+</script>
 
 </body>
 </html>
