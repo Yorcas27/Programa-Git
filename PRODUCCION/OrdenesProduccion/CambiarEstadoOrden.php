@@ -50,7 +50,7 @@ try {
     $conexion->begin_transaction();
 
     $consulta = $conexion->prepare("
-        SELECT o.id_orden, o.codigo, o.estado, o.destino,
+        SELECT o.id_orden, o.id_pedido, o.codigo, o.estado, o.destino,
                o.fecha_finalizacion, o.fecha_entrega_real,
                o.cantidad, o.id_producto,
                p.nombre AS producto, p.presentacion, p.precio,
@@ -79,6 +79,7 @@ try {
 
     $destino = $orden["destino"];
     $estadoActual = $orden["estado"];
+    $idPedido = (int)($orden["id_pedido"] ?? 0);
 
     if (!in_array($destino, ["PARA_STOCK", "POR_PEDIDO"], true)) {
         throw new Exception("La orden no tiene un destino de producción válido.");
@@ -359,6 +360,78 @@ try {
     }
 
     $actualizar->close();
+
+    // Sincronizar automáticamente el estado del pedido.
+    // Esta lógica solo aplica a órdenes POR_PEDIDO vinculadas a un pedido.
+    if ($destino === "POR_PEDIDO" && $idPedido > 0) {
+
+        // Cuando comienza la producción, el pedido pasa de Pendiente
+        // a En Producción. No modifica pedidos cancelados o entregados.
+        if ($nuevoEstado === "En Producción") {
+
+            $actualizarPedido = $conexion->prepare("
+                UPDATE pedidos
+                SET estado = 'En Producción'
+                WHERE id_pedido = ?
+                  AND estado = 'Pendiente'
+            ");
+
+            if (!$actualizarPedido) {
+                throw new Exception("No fue posible preparar la actualización del pedido.");
+            }
+
+            $actualizarPedido->bind_param("i", $idPedido);
+
+            if (!$actualizarPedido->execute()) {
+                throw new Exception("No fue posible actualizar el estado del pedido.");
+            }
+
+            $actualizarPedido->close();
+        }
+
+        // El pedido solo se marca como Entregado cuando todas sus
+        // órdenes de producción están Entregadas.
+        if ($nuevoEstado === "Entregada") {
+
+            $consultarOrdenes = $conexion->prepare("
+                SELECT COUNT(*) AS pendientes
+                FROM ordenes_produccion
+                WHERE id_pedido = ?
+                  AND estado <> 'Entregada'
+            ");
+
+            if (!$consultarOrdenes) {
+                throw new Exception("No fue posible comprobar las órdenes del pedido.");
+            }
+
+            $consultarOrdenes->bind_param("i", $idPedido);
+            $consultarOrdenes->execute();
+            $resultadoOrdenes = $consultarOrdenes->get_result()->fetch_assoc();
+            $consultarOrdenes->close();
+
+            if ((int)$resultadoOrdenes["pendientes"] === 0) {
+
+                $actualizarPedido = $conexion->prepare("
+                    UPDATE pedidos
+                    SET estado = 'Entregado'
+                    WHERE id_pedido = ?
+                      AND estado <> 'Cancelado'
+                ");
+
+                if (!$actualizarPedido) {
+                    throw new Exception("No fue posible preparar la actualización del pedido.");
+                }
+
+                $actualizarPedido->bind_param("i", $idPedido);
+
+                if (!$actualizarPedido->execute()) {
+                    throw new Exception("No fue posible actualizar el estado del pedido.");
+                }
+
+                $actualizarPedido->close();
+            }
+        }
+    }
 
     $conexion->commit();
 

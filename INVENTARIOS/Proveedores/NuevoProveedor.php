@@ -1,3 +1,4 @@
+
 <?php
 
 require_once("../../includes/conexion.php");
@@ -7,32 +8,87 @@ $css = "Proveedores.css";
 
 $error = "";
 
+/* GENERAR SIGUIENTE CÓDIGO */
+
+$generarCodigo = function () use ($conexion) {
+
+    $sqlCodigo = "SELECT COALESCE(
+                    MAX(CAST(SUBSTRING(codigo, 4) AS UNSIGNED)),
+                    0
+                  ) AS ultimo
+                  FROM proveedores
+                  WHERE codigo REGEXP '^PRV[0-9]+$'";
+
+    $resultado = $conexion->query($sqlCodigo);
+
+    $fila = $resultado->fetch_assoc();
+
+    $numero = (int) $fila["ultimo"] + 1;
+
+    return "PRV" . str_pad($numero, 3, "0", STR_PAD_LEFT);
+};
+
+/* CÓDIGO QUE SE MOSTRARÁ EN EL FORMULARIO */
+
+try {
+
+    $codigoSiguiente = $generarCodigo();
+
+} catch (mysqli_sql_exception $e) {
+
+    $codigoSiguiente = "";
+    $error = "No fue posible generar el código del proveedor.";
+
+}
+
+/* PROCESAR FORMULARIO */
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $codigo = trim($_POST["codigo"]);
-    $nombre = trim($_POST["nombre"]);
-    $nit = trim($_POST["nit"]);
-    $contacto = trim($_POST["contacto"]);
-    $telefono = trim($_POST["telefono"]);
-    $correo = trim($_POST["correo"]);
-    $direccion = trim($_POST["direccion"]);
-    $ciudad = trim($_POST["ciudad"]);
-    $estado = $_POST["estado"];
-    $observaciones = trim($_POST["observaciones"]);
+    /* DATOS DEL FORMULARIO */
+
+    $nombre = trim($_POST["nombre"] ?? "");
+    $nit = trim($_POST["nit"] ?? "");
+    $contacto = trim($_POST["contacto"] ?? "");
+    $telefono = trim($_POST["telefono"] ?? "");
+    $correo = trim($_POST["correo"] ?? "");
+    $direccion = trim($_POST["direccion"] ?? "");
+    $ciudad = trim($_POST["ciudad"] ?? "");
+    $estado = $_POST["estado"] ?? "Activo";
+    $observaciones = trim($_POST["observaciones"] ?? "");
+
+    /* VALIDACIONES */
 
     if ($nombre === "") {
 
         $error = "El nombre del proveedor es obligatorio.";
 
+    } elseif (!in_array($estado, ["Activo", "Inactivo"], true)) {
+
+        $error = "El estado seleccionado no es válido.";
+
     } else {
 
-        $sql = "INSERT INTO proveedores
-                (codigo, nombre, nit, contacto, telefono, correo, direccion, ciudad, estado, observaciones)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try {
 
-        $stmt = $conexion->prepare($sql);
+            /* GENERAR CÓDIGO DEFINITIVO AL GUARDAR */
 
-        if ($stmt) {
+            $codigo = $generarCodigo();
+
+            /* REGISTRAR PROVEEDOR */
+
+            $sql = "INSERT INTO proveedores
+                    (codigo, nombre, nit, contacto, telefono, correo,
+                     direccion, ciudad, estado, observaciones)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+            $stmt = $conexion->prepare($sql);
+
+            if (!$stmt) {
+
+                throw new Exception("Error al preparar el registro.");
+
+            }
 
             $stmt->bind_param(
                 "ssssssssss",
@@ -48,21 +104,41 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $observaciones
             );
 
-            if ($stmt->execute()) {
-                header("Location: Proveedores.php");
-                exit;
-            }
-
-            if ($stmt->errno == 1062) {
-                $error = "El código del proveedor ya existe.";
-            } else {
-                $error = "No fue posible registrar el proveedor.";
-            }
+            $stmt->execute();
 
             $stmt->close();
 
-        } else {
-            $error = "Error al preparar el registro.";
+            header("Location: Proveedores.php");
+            exit;
+
+        } catch (mysqli_sql_exception $e) {
+
+            if ($e->getCode() == 1062) {
+
+                $error = "El código del proveedor ya existe. Intenta nuevamente.";
+
+            } else {
+
+                $error = "No fue posible registrar el proveedor.";
+
+            }
+
+        } catch (Exception $e) {
+
+            $error = "No fue posible procesar el registro.";
+
+        }
+
+        /* ACTUALIZAR CÓDIGO MOSTRADO SI HAY ERROR */
+
+        try {
+
+            $codigoSiguiente = $generarCodigo();
+
+        } catch (mysqli_sql_exception $e) {
+
+            $codigoSiguiente = "";
+
         }
     }
 }
@@ -116,8 +192,7 @@ include("../../includes/header.php");
                     <input
                         type="text"
                         id="codigo"
-                        name="codigo"
-                        value="PRV001"
+                        value="<?php echo htmlspecialchars($codigoSiguiente); ?>"
                         readonly
                     >
 
@@ -132,6 +207,7 @@ include("../../includes/header.php");
                         id="nombre"
                         name="nombre"
                         required
+                        value="<?php echo htmlspecialchars($_POST["nombre"] ?? ""); ?>"
                     >
 
                 </div>
@@ -148,6 +224,7 @@ include("../../includes/header.php");
                         type="text"
                         id="nit"
                         name="nit"
+                        value="<?php echo htmlspecialchars($_POST["nit"] ?? ""); ?>"
                     >
 
                 </div>
@@ -160,6 +237,7 @@ include("../../includes/header.php");
                         type="text"
                         id="contacto"
                         name="contacto"
+                        value="<?php echo htmlspecialchars($_POST["contacto"] ?? ""); ?>"
                     >
 
                 </div>
@@ -176,6 +254,7 @@ include("../../includes/header.php");
                         type="text"
                         id="telefono"
                         name="telefono"
+                        value="<?php echo htmlspecialchars($_POST["telefono"] ?? ""); ?>"
                     >
 
                 </div>
@@ -188,6 +267,7 @@ include("../../includes/header.php");
                         type="email"
                         id="correo"
                         name="correo"
+                        value="<?php echo htmlspecialchars($_POST["correo"] ?? ""); ?>"
                     >
 
                 </div>
@@ -204,6 +284,7 @@ include("../../includes/header.php");
                         type="text"
                         id="ciudad"
                         name="ciudad"
+                        value="<?php echo htmlspecialchars($_POST["ciudad"] ?? ""); ?>"
                     >
 
                 </div>
@@ -214,8 +295,15 @@ include("../../includes/header.php");
 
                     <select id="estado" name="estado">
 
-                        <option value="Activo">Activo</option>
-                        <option value="Inactivo">Inactivo</option>
+                        <option value="Activo"
+                            <?php echo ($_POST["estado"] ?? "Activo") === "Activo" ? "selected" : ""; ?>>
+                            Activo
+                        </option>
+
+                        <option value="Inactivo"
+                            <?php echo ($_POST["estado"] ?? "") === "Inactivo" ? "selected" : ""; ?>>
+                            Inactivo
+                        </option>
 
                     </select>
 
@@ -231,7 +319,7 @@ include("../../includes/header.php");
                     id="direccion"
                     name="direccion"
                     rows="3"
-                ></textarea>
+                ><?php echo htmlspecialchars($_POST["direccion"] ?? ""); ?></textarea>
 
             </div>
 
@@ -243,7 +331,7 @@ include("../../includes/header.php");
                     id="observaciones"
                     name="observaciones"
                     rows="3"
-                ></textarea>
+                ><?php echo htmlspecialchars($_POST["observaciones"] ?? ""); ?></textarea>
 
             </div>
 

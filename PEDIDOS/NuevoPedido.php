@@ -1,3 +1,4 @@
+
 <?php
 $titulo = "NUEVO PEDIDO";
 $css = "Pedidos.css";
@@ -46,7 +47,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $correo_cliente = trim($_POST["correo_cliente"] ?? "");
     $fecha = $_POST["fecha"] ?? date("Y-m-d");
     $fecha_entrega = $_POST["fecha_entrega"] ?? "";
-    $estado = $_POST["estado"] ?? "Pendiente";
+
+    // Todo pedido nuevo comienza pendiente.
+    $estado = "Pendiente";
+
     $observaciones = trim($_POST["observaciones"] ?? "");
     $productos_pedido = $_POST["producto"] ?? [];
     $cantidades = $_POST["cantidad"] ?? [];
@@ -59,8 +63,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error = "Debe ingresar el nombre del cliente ocasional.";
     } elseif (!is_array($productos_pedido) || empty($productos_pedido)) {
         $error = "Debe agregar al menos un producto.";
-    } elseif (!in_array($estado, ["Pendiente", "En Producción", "Entregado"], true)) {
-        $error = "El estado seleccionado no es válido.";
     } else {
         $subtotal = 0;
         $detalles = [];
@@ -310,11 +312,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $filaOrden = $resultadoOrden->fetch_assoc();
                 $numeroOrden = (int)($filaOrden["ultimo"] ?? 0) + 1;
 
+                /*
+                 * TODAS LAS ÓRDENES CREADAS DESDE UN PEDIDO
+                 * TIENEN DESTINO POR_PEDIDO.
+                 */
                 $stmtOrden = $conexion->prepare(
                     "INSERT INTO ordenes_produccion
-                     (id_pedido, codigo, fecha, id_cliente, id_producto, cantidad,
-                      responsable, fecha_entrega, estado, observaciones)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, NULLIF(?, ''), 'Pendiente', ?)"
+                     (id_pedido, destino, codigo, fecha, id_cliente, id_producto,
+                      cantidad, responsable, fecha_entrega, estado, observaciones)
+                     VALUES (?, 'POR_PEDIDO', ?, ?, ?, ?, ?, ?, NULLIF(?, ''), 'Pendiente', ?)"
                 );
 
                 if (!$stmtOrden) {
@@ -469,15 +475,8 @@ include("../includes/header.php");
                 </div>
 
                 <div class="campo">
-                    <label for="estado">Estado</label>
-                    <select id="estado" name="estado">
-                        <?php foreach (["Pendiente", "En Producción", "Entregado"] as $opcionEstado): ?>
-                            <option value="<?= htmlspecialchars($opcionEstado) ?>"
-                                <?= $estado === $opcionEstado ? "selected" : "" ?>>
-                                <?= htmlspecialchars($opcionEstado) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <label>Estado inicial</label>
+                    <input type="text" value="Pendiente" readonly>
                 </div>
             </div>
 
