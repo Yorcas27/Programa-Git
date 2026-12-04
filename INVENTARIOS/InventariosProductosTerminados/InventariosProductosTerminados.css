@@ -1,3 +1,4 @@
+
 :root {
     --principal:#1f3f6d;
     --secundario:#4a8be0;
@@ -227,7 +228,7 @@ body {
 }
 
 .btn-actualizar:hover {
-    background:var(--secundario)
+    background:var(--secundario);
 }
 
 /* TABLA */
@@ -366,4 +367,283 @@ tbody tr:hover {
         padding:10px 12px;
         font-size:13px;
     }
+}
+
+/* RETIRO ADMINISTRATIVO PRODUCTOS TERMINADOS */
+
+.retiro-pt-modal[hidden] {
+    display:none;
+}
+
+.retiro-pt-modal {
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    background:rgba(0,0,0,.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.retiro-pt-contenido {
+    background:#fff;
+    width:100%;
+    max-width:520px;
+    max-height:90vh;
+    overflow-y:auto;
+    border-radius:12px;
+    padding:25px;
+    box-shadow:0 10px 35px rgba(0,0,0,.2);
+}
+
+.retiro-pt-encabezado {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.retiro-pt-encabezado h2 {
+    color:#1f3f6d;
+    margin:0;
+}
+
+.retiro-pt-encabezado button {
+    border:none;
+    background:transparent;
+    font-size:28px;
+    cursor:pointer;
+}
+
+.retiro-pt-datos {
+    background:#f4f6f9;
+    padding:14px;
+    border-radius:8px;
+    margin-bottom:18px;
+}
+
+.retiro-pt-datos p {
+    margin:6px 0;
+}
+
+.retiro-pt-campo {
+    margin-bottom:16px;
+}
+
+.retiro-pt-campo label {
+    display:block;
+    margin-bottom:7px;
+    font-weight:600;
+    color:#1f3f6d;
+}
+
+.retiro-pt-campo input,
+.retiro-pt-campo select,
+.retiro-pt-campo textarea {
+    width:100%;
+    padding:11px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    font:inherit;
+}
+
+.retiro-pt-mensaje {
+    padding:12px;
+    margin-bottom:15px;
+    background:#fdecea;
+    color:#b42318;
+    border-radius:6px;
+}
+
+.retiro-pt-acciones {
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:20px;
+}
+
+.retiro-pt-acciones button,
+.btn-retiro-pt {
+    padding:10px 16px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.btn-retiro-pt,
+#guardarRetiroPT {
+    background:#1f3f6d;
+    color:#fff;
+}
+
+#cancelarRetiroPT {
+    background:#e5e7eb;
+    color:#333;
+}
+
+#guardarRetiroPT:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+@media(max-width:600px) {
+    .retiro-pt-contenido {
+        padding:18px;
+    }
+
+    .retiro-pt-acciones {
+        flex-direction:column;
+    }
+
+    .retiro-pt-acciones button {
+        width:100%;
+    }
+}
+
+/* =====================================
+   HISTORIAL DE MOVIMIENTOS
+===================================== */
+
+/* CABECERA DEL HISTORIAL */
+.historial-panel-header {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:15px;
+    background:var(--blanco);
+    border:1px solid #e1e5eb;
+    border-radius:10px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 2px 6px rgba(0,0,0,.05);
+}
+
+.historial-panel-header h2 {
+    color:var(--principal);
+    font-size:22px;
+    margin:0 0 6px;
+}
+
+.historial-panel-header p {
+    color:var(--texto);
+    margin:0;
+    font-size:14px;
+}
+
+/* CONTROLES DEL HISTORIAL */
+.historial-acciones {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    width:100%;
+}
+
+.historial-acciones input,
+.historial-acciones select {
+    flex:1 1 180px;
+    min-width:0;
+    width:auto;
+    padding:11px 12px;
+    border:1px solid #ced4da;
+    border-radius:6px;
+    background:var(--blanco);
+    color:#333;
+    font-size:14px;
+    outline:none;
+}
+
+.historial-acciones input:focus,
+.historial-acciones select:focus {
+    border-color:var(--secundario);
+    box-shadow:0 0 0 2px rgba(74,139,224,.15);
+}
+
+/* BOTÓN ACTUALIZAR DEL HISTORIAL */
+.historial-acciones button {
+    flex:0 0 auto;
+    padding:11px 18px;
+    border:none;
+    border-radius:6px;
+    background:var(--principal);
+    color:var(--blanco);
+    font-size:14px;
+    font-weight:600;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.historial-acciones button:hover {
+    background:var(--secundario);
+}
+
+/* TABLA DEL HISTORIAL */
+#tablaMovimientosPT {
+    width:100%;
+    min-width:950px;
+    border-collapse:collapse;
+}
+
+#tablaMovimientosPT thead {
+    background:var(--principal);
+    color:var(--blanco);
+}
+
+#tablaMovimientosPT thead th {
+    padding:12px;
+    text-align:left;
+    font-size:13px;
+    white-space:nowrap;
+}
+
+#tablaMovimientosPT tbody td {
+    padding:12px;
+    border-bottom:1px solid #ececec;
+    font-size:13px;
+    vertical-align:middle;
+}
+
+#tablaMovimientosPT tbody tr:hover {
+    background:#f5f9ff;
+}
+
+/* TIPOS DE MOVIMIENTO */
+.movimiento-entrada {
+    color:var(--verde);
+    font-weight:700;
+}
+
+.movimiento-salida {
+    color:var(--rojo);
+    font-weight:700;
+}
+
+.movimiento-ajuste {
+    color:var(--naranja);
+    font-weight:700;
+}
+
+/* RESPONSIVE DEL HISTORIAL */
+@media(max-width:700px) {
+
+    .historial-panel-header {
+        padding:15px;
+    }
+
+    .historial-acciones {
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .historial-acciones input,
+    .historial-acciones select,
+    .historial-acciones button {
+        width:100%;
+        flex:1 1 auto;
+    }
+
 }
