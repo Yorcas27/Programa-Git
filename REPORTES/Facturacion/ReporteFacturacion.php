@@ -1,3 +1,4 @@
+
 <?php
 
 $titulo = "Reporte de Facturación";
@@ -160,7 +161,7 @@ $sql = "
             'Cliente ocasional'
         ) AS cliente
     FROM facturas f
-    INNER JOIN pedidos p
+    LEFT JOIN pedidos p
         ON f.id_pedido = p.id_pedido
     LEFT JOIN clientes c
         ON f.id_cliente = c.id_cliente
@@ -192,7 +193,7 @@ $sql_resumen = "
         SUM(CASE WHEN f.estado = 'Pagada' THEN 1 ELSE 0 END) AS pagadas,
         SUM(CASE WHEN f.estado = 'Anulada' THEN 1 ELSE 0 END) AS anuladas
     FROM facturas f
-    INNER JOIN pedidos p
+    LEFT JOIN pedidos p
         ON f.id_pedido = p.id_pedido
     LEFT JOIN clientes c
         ON f.id_cliente = c.id_cliente
@@ -501,7 +502,7 @@ $params_exportar = http_build_query([
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($factura["codigo_pedido"]) ?>
+                                <?= htmlspecialchars($factura["codigo_pedido"] ?? "Venta directa") ?>
                             </td>
 
                             <td>

@@ -123,9 +123,9 @@ $resultado = $conexion->query("
                                 <td>
                                     <?= number_format(
                                         (float)$produccion["cantidad"],
-                                        2,
-                                        ",",
-                                        "."
+                                        0,
+                                        "",
+                                        ""
                                     ) ?>
                                 </td>
 

@@ -1,3 +1,4 @@
+
 <?php
 $titulo = "Ver Producción";
 $css = "HistorialProduccion.css";
@@ -119,7 +120,7 @@ if ($id > 0) {
                         <input
                             type="text"
                             id="cantidad"
-                            value="<?= number_format((float)$produccion["cantidad"], 2, ",", ".") ?>"
+                            value="<?= number_format((float)$produccion["cantidad"], 0, "", "") ?>"
                             readonly
                         >
                     </div>
